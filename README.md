@@ -1,46 +1,33 @@
 # DomKollen
 
-DomKollen is a modern web application for exploring and analyzing Swedish court verdicts. It provides an intuitive interface for legal professionals, researchers, and the public to search, filter, and analyze court cases based on various criteria.
+A web app for browsing Swedish district court (tingsrätt) criminal verdicts and filtering them by court, year and crime-related keywords.
 
-## Overview
+Live: https://dom-kollen.vercel.app
 
-The application processes court verdict PDFs and extracts key information such as case IDs, dates, court names, and relevant legal keywords. The processed data is presented through a responsive web interface that allows users to:
+## What it does
 
-- Filter cases by multiple criteria including date ranges and legal areas
-- Search and filter by legal keywords and themes
-- Sort verdicts by date, length, and other attributes
-- Analyze keyword frequencies and patterns across verdicts
-- View detailed case information with direct links to original verdict PDFs
+The verdicts are public PDFs linked from the site fup.link. Python scripts collect the PDF links, download each verdict, extract the text and count how often keywords such as "narkotika", "rån" or "bedrägeri" appear. The result is a JSON file (`src/data/court_cases.json`, 1454 cases) that the web app reads.
 
-## Technical Stack
+In the app you can:
+- filter by court area, year and keyword tags
+- sort by newest, oldest, longest or shortest verdict
+- open the original verdict PDF from each case card
 
-- Frontend: React with TypeScript, utilizing Next.js for server-side rendering
-- UI Components: Material-UI for a modern, responsive interface
-- Data Processing: Python scripts for PDF processing and text analysis
-- Data Storage: Structured JSON for efficient data querying and updates
+## How to run the web app
 
-## Getting Started
+```bash
+npm install
+npm run dev
+```
 
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   pip install -r requirements.txt
-   ```
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-4. Visit `http://localhost:3000` in your browser
+Then open http://localhost:3000. Built with Next.js 14, Material UI and Tailwind CSS.
 
-## Data Processing
+## Data scripts
 
-The system uses two main Python scripts:
-- `extract_verdict_links.py`: Collects verdict PDF URLs from court websites
-- `process_verdicts.py`: Downloads PDFs, extracts text, and performs keyword analysis
+There is no `requirements.txt`; the scripts use `requests`, `beautifulsoup4` and `PyPDF2` (and `keyboard` in `manual_scraping/`).
 
-The processed data is stored in `court_cases.json`, which serves as the primary data source for the web interface.
+Simple pipeline in the root folder:
+1. `python extract_verdict_links.py` writes `verdict_links.json`
+2. `python process_verdicts.py` downloads and analyses each PDF and writes `court_cases.json`, which then goes to `src/data/`
 
-## License
-
-This project is open source and available under the MIT license. 
+`manual_scraping/` holds a second, browser-assisted pipeline (save the court pages, extract areas and verdicts, download PDFs, process them). See `manual_scraping/README.md`.
